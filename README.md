@@ -68,10 +68,12 @@ Leaflet est chargé depuis `unpkg`. Aucune clé secrète dans le code.
 
 1. Tableau de bord Supabase → projet `coeur-et-museau-gardiennage`
    (https://mpepylqppcyiukgwpqyd.supabase.co).
-2. **Authentification** : Authentication → Providers → activer **Email** et
-   **Google** (pour « Continuer avec Google » : créer l'identifiant OAuth
-   Google et le coller dans Supabase ; URL de redirection à autoriser dans
+2. **Authentification** : Authentication → Providers → **Email** activé
+   (fait le 3 déc. 2026). **Google : pas encore activé** (demande un
+   Client ID/Secret Google Cloud ; URL de redirection à autoriser dans
    Google : `https://mpepylqppcyiukgwpqyd.supabase.co/auth/v1/callback`).
+   Le bouton Google est masqué sur le site en attendant (voir
+   « Correctifs du 3 déc. 2026 », point 5).
 3. **Tables** : SQL Editor → New query → coller tout `schema.sql` → Run.
    Vérifier que les 5 tables existent : `profiles`, `sitters`, `requests`,
    `breeders`, `memberships`.
@@ -137,12 +139,67 @@ Leaflet est chargé depuis `unpkg`. Aucune clé secrète dans le code.
   automatique des paiements par Edge Function + webhook Stripe, avec la
   clé secrète Stripe mise comme secret dans Supabase — jamais dans le code.
 
+## Correctifs du 3 déc. 2026 (tests du site en ligne)
+
+Tests du 3 déc. 2026 : le site fonctionne dans l'ensemble (démos,
+FR/EN, filtres, comptes test, Stripe à 9,99 $ sans payer, « J'ai payé »).
+8 points ont été corrigés dans le code local (`index.html`, `app.js`,
+`styles.css`) — ils ne sont **pas encore déployés** : il faut pousser ce
+dossier sur GitHub (`main`) pour que Cloudflare Pages redéploie.
+
+1. **Abonnement silencieux** : publier / créer un profil / inscrire un
+   élevage / accepter sans abonnement actif ne faisait que défiler vers
+   la section Abonnement, sans message. Maintenant, un message bien
+   visible s'affiche près du bouton cliqué ET dans la section
+   Abonnement (« Abonnement requis : 9,99 $/mois… » / « Membership
+   required: $9.99/month… »). La règle ne change pas : un seul
+   abonnement à 9,99 $/mois donne accès à tout.
+2. **Carte Élevage grise** : la carte Leaflet était créée dans une
+   section cachée. `map.invalidateSize()` est maintenant appelé quand la
+   section Élevage s'affiche, et le conteneur `#map` a une hauteur fixe
+   (380 px).
+3. **Connexion sans retour** : « Créer mon compte » / « Se connecter »
+   affichent maintenant un état de chargement, un message de succès ou
+   un message d'erreur, en français et en anglais.
+4. **Courriel de confirmation Supabase (réglage Supabase, PAS le code) :
+   à corriger par le parent dans le tableau de bord Supabase** :
+   Authentication → URL Configuration → **Site URL** =
+   `https://coeur-et-museau-gardiennage.pages.dev/` et ajouter cette
+   même URL dans **Redirect URLs**. Aujourd'hui le lien de confirmation
+   contient `redirect_to=http://localhost:3000` et renverrait vers
+   localhost en production.
+5. **Bouton « Continuer avec Google » masqué** : le fournisseur Google
+   n'est pas activé dans Supabase (il donnait une erreur JSON brute).
+   Pour le réactiver : activer Google dans Supabase Auth (Client ID +
+   Secret Google Cloud), puis retirer l'attribut `hidden` du bouton
+   `#btn-google` dans `index.html`.
+6. **Traduction anglaise complétée** : les calendriers sont re-rendus à
+   chaque changement de langue (nom du mois et initiales des jours :
+   « December 2026 », M T W T F S S, calendrier lundi-premier comme en
+   français), les tailles s'affichent « Accepted sizes: Small, Medium,
+   Large » et les noms de services des fiches sont traduits
+   (Boarding / Visits / Walks).
+7. **Bandeau corrigé** : il ne dit plus que le site n'est pas connecté à
+   Supabase — Supabase est branché. Il dit seulement que les profils
+   marqués « démonstration » sont des exemples.
+8. **Tarif gardienne 28 $ → 27 $** : la saisie est maintenant normalisée
+   à l'entier le plus proche dès la saisie (`change`) et à
+   l'enregistrement (`parseRate`, `Math.round`) : ce qui s'affiche dans
+   le champ est exactement ce qui est enregistré. Vérifié : 25, 28, 30
+   et 35 restent 25, 28, 30 et 35.
+- **Mobile** : la navigation reste sur une seule ligne défilante au lieu
+  de passer sur deux lignes.
+
 ## Ce qu'il reste à faire (Lo / parent — pas fait ici)
 
-- [ ] Créer le dépôt GitHub et y pousser ce code (étape 1).
-- [ ] Activer Email + Google dans Supabase Auth (étape 2.2).
-- [ ] Exécuter `schema.sql` dans Supabase SQL Editor (étape 2.3).
-- [ ] Copier la clé **anon** de Supabase dans `config.js` (étape 2.4).
-- [ ] Créer le projet Cloudflare Pages relié au dépôt (étape 3).
-- [ ] Tests de l'étape 4, puis lancement et partage du lien.
+- [x] Créer le dépôt GitHub et y pousser ce code (étape 1) — fait le 3 déc. 2026.
+- [ ] **Pousser les correctifs ci-dessus sur GitHub (`main`)** pour que
+  Cloudflare Pages redéploie le site.
+- [ ] **Corriger le redirect du courriel de confirmation dans Supabase**
+  (voir point 4 ci-dessus : Site URL + Redirect URLs =
+  `https://coeur-et-museau-gardiennage.pages.dev/`).
+- [ ] Activer Google dans Supabase Auth si Lo veut la connexion Google
+  (étape 2.2 — demande un Client ID/Secret Google Cloud ; voir point 5).
+- [ ] Refaire un test rapide après redéploiement : publier une demande
+  sans abonnement (le message doit s'afficher), carte Élevage, FR/EN.
 - [ ] (Optionnel) Logo pour Stripe et pour le site, fourni par Lo.

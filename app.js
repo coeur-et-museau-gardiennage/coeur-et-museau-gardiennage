@@ -58,7 +58,7 @@ const T = {
     heroText: "Les propriétaires publient leurs besoins, les gardiennes proposent leurs disponibilités. Un seul abonnement à 9,99 $/mois donne accès à tout : demandes, gardiennage et Élevage.",
     oneMembership: "Un seul abonnement à 9,99 $/mois donne accès à tout",
     navHome: "Accueil", navSitters: "Gardiennes", navRequests: "Demandes", navBreeders: "Élevage", navMember: "Abonnement", navAccount: "Mon compte",
-    demoBanner: "Mode démonstration : les profils, demandes et élevages marqués « démonstration » sont des exemples. Les vraies inscriptions apparaîtront ici une fois le site connecté à Supabase.",
+    demoBanner: "Profils, demandes et élevages marqués « démonstration » sont des exemples.",
     localBanner: "Site en mode local : la clé Supabase n'est pas encore configurée (voir README.md). Les données sont enregistrées dans ce navigateur seulement.",
     findSitter: "Trouver une gardienne", postRequest: "Publier une demande", becomeSitter: "Devenir gardienne",
     sittersTitle: "Gardiennes au Québec", requestsTitle: "Demandes de garde", breedersTitle: "Élevage au Québec",
@@ -77,8 +77,13 @@ const T = {
     memberTitle: "Abonnement — 9,99 $/mois", memberText: "Un seul abonnement à 9,99 $/mois donne accès à tout : publier des demandes, créer un profil de gardienne et accepter des contrats, et inscrire un élevage. Jamais 9,99 $ par catégorie.",
     payStripe: "Payer sur Stripe — 9,99 $/mois", paidBtn: "J'ai payé", paidText: "Après avoir payé sur Stripe, revenez ici et cliquez « J'ai payé ». Lo vérifie le paiement dans Stripe, puis active votre abonnement. Aucune carte n'est tapée sur ce site.",
     memberPending: "Paiement signalé — en attente de vérification par Lo.", memberActive: "Abonnement actif. Merci !", memberNone: "Aucun abonnement actif pour l'instant.",
-    needMember: "Il faut un abonnement actif à 9,99 $/mois pour publier. Allez à la section Abonnement.",
+    needMember: "Abonnement requis : 9,99 $/mois pour publier, accepter une demande ou inscrire un élevage. Un seul abonnement donne accès à tout — payez sur Stripe ci-dessous, puis cliquez « J'ai payé ».",
     needLogin: "Connectez-vous d'abord (section Mon compte).",
+    sizesAccepted: "Tailles acceptées :",
+    authLoading: "En cours…",
+    authSignupOk: "Compte créé ! Vérifiez votre courriel pour confirmer votre adresse, puis connectez-vous.",
+    authSigninOk: "Connexion réussie !",
+    authError: "Erreur : ",
     loginTitle: "Mon compte", loginText: "Créez un compte pour publier une demande, devenir gardienne ou inscrire un élevage.",
     email: "Courriel", password: "Mot de passe", displayName: "Votre nom", city: "Ville",
     signUp: "Créer mon compte", signIn: "Se connecter", signOut: "Se déconnecter", googleBtn: "Continuer avec Google",
@@ -94,7 +99,7 @@ const T = {
     heroText: "Owners post their needs, sitters share their availability. One single $9.99/month membership gives access to everything: requests, sitting and Breeders.",
     oneMembership: "One single $9.99/month membership gives access to everything",
     navHome: "Home", navSitters: "Sitters", navRequests: "Requests", navBreeders: "Breeders", navMember: "Membership", navAccount: "My account",
-    demoBanner: "Demo mode: profiles, requests and breeders marked “demo” are examples. Real sign-ups will appear here once the site is connected to Supabase.",
+    demoBanner: "Profiles, requests and breeders marked “demo” are examples.",
     localBanner: "Local mode: the Supabase key is not configured yet (see README.md). Data is saved in this browser only.",
     findSitter: "Find a sitter", postRequest: "Post a request", becomeSitter: "Become a sitter",
     sittersTitle: "Sitters in Quebec", requestsTitle: "Sitting requests", breedersTitle: "Breeders in Quebec",
@@ -113,8 +118,13 @@ const T = {
     memberTitle: "Membership — $9.99/month", memberText: "One single $9.99/month membership gives access to everything: post requests, create a sitter profile and accept contracts, and list a breeder business. Never $9.99 per category.",
     payStripe: "Pay on Stripe — $9.99/month", paidBtn: "I paid", paidText: "After paying on Stripe, come back here and click “I paid”. Lo checks the payment in Stripe, then activates your membership. No card is entered on this site.",
     memberPending: "Payment reported — waiting for Lo to verify it.", memberActive: "Membership active. Thank you!", memberNone: "No active membership yet.",
-    needMember: "An active $9.99/month membership is required to post. Go to the Membership section.",
+    needMember: "Membership required: $9.99/month to post, accept a request or list a breeder business. One single membership gives access to everything — pay on Stripe below, then click “I paid”.",
     needLogin: "Please sign in first (My account section).",
+    sizesAccepted: "Accepted sizes:",
+    authLoading: "Working…",
+    authSignupOk: "Account created! Check your email to confirm your address, then sign in.",
+    authSigninOk: "Signed in!",
+    authError: "Error: ",
     loginTitle: "My account", loginText: "Create an account to post a request, become a sitter or list a breeder business.",
     email: "Email", password: "Password", displayName: "Your name", city: "City",
     signUp: "Create my account", signIn: "Sign in", signOut: "Sign out", googleBtn: "Continue with Google",
@@ -198,7 +208,13 @@ function showPage(p) {
   const page = PAGES.includes(p) ? p : "home";
   document.querySelectorAll("section.page").forEach((s) => s.classList.toggle("active", s.id === "page-" + page));
   document.querySelectorAll("nav.main button[data-page]").forEach((b) => b.classList.toggle("active", b.dataset.page === page));
-  if (page === "breeders") setTimeout(initMap, 50);
+  if (page === "breeders") {
+    // La carte Leaflet est créée alors que sa section est cachée
+    // (display:none) : sans invalidateSize, les tuiles restent grises
+    // et les marqueurs invisibles. On (re)crée la carte puis on force
+    // Leaflet à recalculer la taille une fois la section visible.
+    setTimeout(() => { initMap(); if (state.map) state.map.invalidateSize(); }, 100);
+  }
   window.scrollTo({ top: 0 });
 }
 function setLang(l) {
@@ -265,6 +281,19 @@ function initials(name) { return name.split(" ").map((w) => w[0]).slice(0, 2).jo
 function demoBadge(x) { return x.isDemo ? ` <span class="badge-demo">${lang === "fr" ? "démonstration" : "demo"}</span>` : ""; }
 function sizeLabel(s) { return t("size" + s.charAt(0).toUpperCase() + s.slice(1)); }
 function serviceLabel(s) { return t("service" + s.charAt(0).toUpperCase() + s.slice(1)); }
+// Traduit les noms de services affichés sur les fiches (les données
+// démo et les saisies libres sont en français) : chaque morceau est
+// reconnu par ses mots-clés FR/EN puis affiché dans la langue active.
+// Un morceau non reconnu est affiché tel quel.
+function translateServices(str) {
+  return String(str || "").split(",").map((part) => {
+    const p = part.trim().toLowerCase();
+    for (const [key, kws] of Object.entries(SERVICE_KEYWORDS)) {
+      if (kws.some((k) => p.includes(k))) return serviceLabel(key);
+    }
+    return part.trim();
+  }).filter(Boolean).join(", ");
+}
 // Mots-clés FR/EN présents dans les textes de services, pour le filtre
 // (indépendant de la langue d'affichage).
 const SERVICE_KEYWORDS = {
@@ -286,9 +315,9 @@ function renderSitters() {
     <div class="avatar">${esc(initials(s.name))}</div>
     <h3>${esc(s.name)}${demoBadge(s)}</h3>
     <p class="meta">${esc(s.city)} · <strong>${s.ratePerDay} ${t("perDay")}</strong>${s.rating ? ` · ★ ${s.rating} (${s.reviewsCount} ${t("reviews")})` : ""}</p>
-    <p class="meta">${esc(s.services)}</p>
+    <p class="meta">${esc(translateServices(s.services))}</p>
     <p>${esc(s.bio)}</p>
-    <p class="meta">${t("sizePetit")}/${t("sizeMoyen")}/${t("sizeGrand")} : ${s.dogSizes.map(sizeLabel).join(", ")}</p>
+    <p class="meta">${t("sizesAccepted")} ${s.dogSizes.map(sizeLabel).join(", ")}</p>
     <p class="meta">${t("available")} ${s.availabilityDates.slice(0, 8).map(fmtDate).join(", ")}${s.availabilityDates.length > 8 ? "…" : ""}</p>
   </article>`).join("") : `<p>${t("noSitters")}</p>`;
   document.getElementById("sitter-count").textContent = `${list.length} ${t("results")}`;
@@ -338,7 +367,13 @@ function renderAccount() {
   const so = document.getElementById("btn-signout");
   if (so) so.onclick = async () => { if (supabase) await supabase.auth.signOut(); state.user = null; state.membership = null; renderAll(); };
 }
-function renderAll() { renderSitters(); renderRequests(); renderBreeders(); renderMembership(); renderAccount(); }
+function renderAll() {
+  renderSitters(); renderRequests(); renderBreeders(); renderMembership(); renderAccount();
+  // Les calendriers sont rendus une fois au démarrage avec la langue
+  // de l'époque : il faut les re-rendre à chaque changement de langue,
+  // sinon le nom du mois et les initiales des jours restent en français.
+  renderCalendar("cal-sitter"); renderCalendar("cal-request");
+}
 
 // ---------- Carte Élevage (Leaflet + OpenStreetMap, gratuit) ----------
 function initMap() { renderMap(state.breeders.filter((b) => (!state.breederFilters.breed || b.breed === state.breederFilters.breed) && (!state.breederFilters.city || b.city === state.breederFilters.city))); }
@@ -359,6 +394,9 @@ function renderMap(list) {
     const group = L.featureGroup(state.mapMarkers);
     state.map.setView(group.getBounds().getCenter(), state.mapMarkers.length === 1 ? 10 : 6);
   }
+  // Si la carte vient d'apparaître (section Élevage affichée), forcer
+  // le recalcul de sa taille pour que tuiles et marqueurs se chargent.
+  if (el.offsetParent !== null) state.map.invalidateSize();
 }
 
 // ---------- Formulaires ----------
@@ -398,6 +436,11 @@ function bindForms() {
   // Calendriers des formulaires
   renderCalendar("cal-sitter"); renderCalendar("cal-request");
 
+  // Tarif gardienne : normaliser dès la saisie (arrondi à l'entier),
+  // pour que le champ affiche exactement ce qui sera enregistré.
+  const rateInput = document.querySelector('#form-sitter input[name="rate"]');
+  if (rateInput) rateInput.addEventListener("change", () => { rateInput.value = String(parseRate(rateInput.value)); });
+
   document.getElementById("form-sitter").addEventListener("submit", async (e) => { e.preventDefault(); await submitSitter(new FormData(e.target)); });
   document.getElementById("form-request").addEventListener("submit", async (e) => { e.preventDefault(); await submitRequest(new FormData(e.target)); });
   document.getElementById("form-breeder").addEventListener("submit", async (e) => { e.preventDefault(); await submitBreeder(new FormData(e.target)); });
@@ -405,32 +448,57 @@ function bindForms() {
   // Abonnement
   document.getElementById("btn-stripe").href = STRIPE_URL;
   document.getElementById("btn-paid").onclick = async () => {
-    if (!state.user && supabase) { alert(t("needLogin")); showPage("account"); return; }
+    if (!state.user && supabase) { showNotice("member-gate-notice", "needLogin"); showPage("account"); return; }
     state.membership = "pending"; saveLocal();
     if (supabase && state.user) {
       await supabase.from("memberships").upsert({ user_id: state.user.id, member_name: state.user.email, status: "pending", paid_at: new Date().toISOString() }, { onConflict: "user_id" });
     }
-    renderMembership(); alert(t("memberPending"));
+    renderMembership();
   };
 
-  // Auth
+  // Auth — avec retour visuel (chargement, succès, erreur), pas de alert()
+  const authStatus = document.getElementById("auth-status");
+  function setAuthStatus(kind, text) {
+    if (!authStatus) return;
+    authStatus.hidden = !text;
+    authStatus.className = "notice" + (kind === "ok" ? " ok" : kind === "error" ? " warn" : "");
+    authStatus.textContent = text || "";
+  }
+  function setAuthBusy(busy, labelKey) {
+    const su = document.getElementById("btn-signup"), si = document.getElementById("btn-signin");
+    su.disabled = busy; si.disabled = busy;
+    su.textContent = busy ? t("authLoading") : t("signUp");
+    si.textContent = busy ? t("authLoading") : t("signIn");
+  }
   document.getElementById("btn-signup").onclick = async () => {
     const email = document.getElementById("auth-email").value.trim();
     const pw = document.getElementById("auth-password").value;
-    if (!supabase) { alert(t("localBanner")); return; }
-    const { error } = await supabase.auth.signUp({ email, password: pw });
-    alert(error ? error.message : t("saved"));
+    if (!supabase) { setAuthStatus("error", t("localBanner")); return; }
+    setAuthBusy(true); setAuthStatus("", t("authLoading"));
+    const { data, error } = await supabase.auth.signUp({ email, password: pw });
+    setAuthBusy(false);
+    if (error) { setAuthStatus("error", t("authError") + error.message); return; }
+    if (data.session?.user) { state.user = data.session.user; await refreshMembership(); renderAll(); }
+    setAuthStatus("ok", t("authSignupOk"));
   };
   document.getElementById("btn-signin").onclick = async () => {
     const email = document.getElementById("auth-email").value.trim();
     const pw = document.getElementById("auth-password").value;
-    if (!supabase) { alert(t("localBanner")); return; }
+    if (!supabase) { setAuthStatus("error", t("localBanner")); return; }
+    setAuthBusy(true); setAuthStatus("", t("authLoading"));
     const { data, error } = await supabase.auth.signInWithPassword({ email, password: pw });
-    if (error) { alert(error.message); return; }
+    setAuthBusy(false);
+    if (error) { setAuthStatus("error", t("authError") + error.message); return; }
     state.user = data.user; await refreshMembership(); renderAll();
+    setAuthStatus("ok", t("authSigninOk"));
   };
-  document.getElementById("btn-google").onclick = async () => {
-    if (!supabase) { alert(t("localBanner")); return; }
+  // Bouton Google masqué dans index.html : le fournisseur Google n'est
+  // pas activé dans Supabase (il donnerait une erreur JSON brute).
+  // Pour le réactiver : activer Google dans Supabase Auth, puis retirer
+  // l'attribut hidden du bouton #btn-google dans index.html.
+  const googleBtn = document.getElementById("btn-google");
+  if (googleBtn) googleBtn.onclick = async () => {
+    if (!supabase) { setAuthStatus("error", t("localBanner")); return; }
     await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.href } });
   };
 
@@ -438,7 +506,8 @@ function bindForms() {
   document.addEventListener("click", async (e) => {
     const btn = e.target.closest("[data-accept]");
     if (!btn) return;
-    if (!hasActiveMembership()) { alert(t("needMember")); showPage("member"); return; }
+    if (!state.user && supabase) { showNotice("gate-accept", "needLogin"); showPage("account"); return; }
+    if (!hasActiveMembership()) { showNotice("gate-accept", "needMember"); showPage("member"); return; }
     const req = state.requests.find((r) => String(r.id) === btn.dataset.accept);
     if (!req) return;
     const name = state.user ? (state.user.email || "Gardienne") : "Gardienne";
@@ -447,20 +516,50 @@ function bindForms() {
     renderRequests(); alert(t("acceptOk"));
   });
 }
-async function guardPost() {
-  if (!state.user && supabase) { alert(t("needLogin")); showPage("account"); return false; }
-  if (!hasActiveMembership()) { alert(t("needMember")); showPage("member"); return false; }
+// ---------- Messages visibles (abonnement / connexion) ----------
+// L'ancien code n'affichait qu'un alert() puis changeait de page : sur
+// mobile l'alerte pouvait passer inaperçue et l'utilisateur ne savait
+// pas pourquoi rien n'était enregistré. On affiche maintenant un message
+// bien visible près du bouton cliqué ET dans la section Abonnement
+// (ou Mon compte pour la connexion), et le message reste affiché quand
+// on revient sur le formulaire.
+function showNotice(noticeId, key) {
+  const msg = t(key);
+  if (noticeId) {
+    const n = document.getElementById(noticeId);
+    if (n) { n.textContent = msg; n.hidden = false; n.scrollIntoView({ block: "nearest" }); }
+  }
+  // Miroir dans la section concernée, pour que le message soit visible
+  // aussi après la navigation.
+  const mirrorId = key === "needLogin" ? "account-gate-notice" : "member-gate-notice";
+  const m = document.getElementById(mirrorId);
+  if (m) { m.textContent = msg; m.hidden = false; }
+}
+async function guardPost(noticeId) {
+  if (!state.user && supabase) { showNotice(noticeId, "needLogin"); showPage("account"); return false; }
+  if (!hasActiveMembership()) { showNotice(noticeId, "needMember"); showPage("member"); return false; }
   return true;
 }
+// Tarif ($/jour) : le champ est un <input type="number" step="1">.
+// On normalise à l'entier le plus proche, sans décimale cachée : la
+// valeur affichée dans le champ est toujours celle qui sera enregistrée
+// (le test du 3 déc. a vu 28 $ devenir 27 $ après la saisie).
+function parseRate(raw) {
+  const text = String(raw ?? "").trim().replace(",", ".");
+  if (!text) return 30; // champ vide : tarif par défaut
+  const n = Number(text);
+  if (!Number.isFinite(n) || n < 0) return 30;
+  return Math.round(n);
+}
 async function submitSitter(fd) {
-  if (!(await guardPost())) return;
-  const s = { id: "local-" + Date.now(), name: fd.get("name"), city: fd.get("city"), bio: fd.get("bio"), services: fd.get("services"), ratePerDay: Number(fd.get("rate")) || 30, dogSizes: fd.getAll("sizes"), availabilityDates: [...(calState["cal-sitter"]?.selected || [])], rating: null, reviewsCount: 0, isDemo: false };
+  if (!(await guardPost("gate-sitter"))) return;
+  const s = { id: "local-" + Date.now(), name: fd.get("name"), city: fd.get("city"), bio: fd.get("bio"), services: fd.get("services"), ratePerDay: parseRate(fd.get("rate")), dogSizes: fd.getAll("sizes"), availabilityDates: [...(calState["cal-sitter"]?.selected || [])], rating: null, reviewsCount: 0, isDemo: false };
   state.sitters.unshift(s); saveLocal();
   if (supabase && state.user) await supabase.from("sitters").insert({ owner_id: state.user.id, name: s.name, city: s.city, bio: s.bio, services: s.services, rate_per_day: s.ratePerDay, dog_sizes: s.dogSizes, availability_dates: s.availabilityDates });
   renderSitters(); showPage("sitters"); alert(t("saved"));
 }
 async function submitRequest(fd) {
-  if (!(await guardPost())) return;
+  if (!(await guardPost("gate-request"))) return;
   const dates = [...(calState["cal-request"]?.selected || [])];
   const r = { id: "local-" + Date.now(), ownerName: fd.get("owner"), dogName: fd.get("dogName"), dogBreed: fd.get("dogBreed"), city: fd.get("city"), service: fd.get("service"), neededDates: dates, notes: fd.get("notes"), status: "open", isDemo: false };
   state.requests.unshift(r); saveLocal();
@@ -468,7 +567,7 @@ async function submitRequest(fd) {
   renderRequests(); showPage("requests"); alert(t("saved"));
 }
 async function submitBreeder(fd) {
-  if (!(await guardPost())) return;
+  if (!(await guardPost("gate-breeder"))) return;
   const city = fd.get("city"); const coords = CITIES[city] || null;
   const b = { id: "local-" + Date.now(), name: fd.get("name"), breed: fd.get("breed"), city, description: fd.get("description"), contact: fd.get("contact"), lat: coords ? coords[0] : null, lng: coords ? coords[1] : null, isDemo: false };
   state.breeders.unshift(b); saveLocal();

@@ -72,6 +72,7 @@
       </fieldset>
       <p class="meta" data-i18n="daysHint"></p>
       <div id="cal-sitter"></div>
+      <div class="notice warn gate-notice" id="gate-sitter" hidden></div>
       <button class="btn" type="submit" data-i18n="save">Enregistrer</button>
     </form>
   </section>
@@ -79,6 +80,7 @@
   <!-- DEMANDES -->
   <section class="page" id="page-requests">
     <h2 data-i18n="requestsTitle">Demandes de garde</h2>
+    <div class="notice warn gate-notice" id="gate-accept" hidden></div>
     <div class="grid" id="request-list"></div>
     <h3 data-i18n="addRequest">Publier une demande de garde</h3>
     <form class="f" id="form-request">
@@ -96,6 +98,7 @@
       <label><span data-i18n="notes">Précisions</span><textarea name="notes"></textarea></label>
       <p class="meta" data-i18n="daysHint"></p>
       <div id="cal-request"></div>
+      <div class="notice warn gate-notice" id="gate-request" hidden></div>
       <button class="btn" type="submit" data-i18n="save">Enregistrer</button>
     </form>
   </section>
@@ -121,6 +124,7 @@
       <label><span data-i18n="city">Ville</span><select name="city" required></select></label>
       <label><span data-i18n="description">Description</span><textarea name="description"></textarea></label>
       <label><span data-i18n="contact">Contact public</span><input name="contact"></label>
+      <div class="notice warn gate-notice" id="gate-breeder" hidden></div>
       <button class="btn" type="submit" data-i18n="save">Enregistrer</button>
     </form>
   </section>
@@ -128,6 +132,7 @@
   <!-- ABONNEMENT -->
   <section class="page" id="page-member">
     <h2 data-i18n="memberTitle">Abonnement — 9,99 $/mois</h2>
+    <div class="notice warn gate-notice" id="member-gate-notice" hidden></div>
     <p data-i18n="memberText"></p>
     <div id="member-status"></div>
     <p><a class="btn" id="btn-stripe" href="https://buy.stripe.com/6oU8wQ3fidlyd7U0WX6AM00" target="_blank" rel="noopener" data-i18n="payStripe">Payer sur Stripe — 9,99 $/mois</a></p>
@@ -138,15 +143,21 @@
   <!-- COMPTE -->
   <section class="page" id="page-account">
     <h2 data-i18n="loginTitle">Mon compte</h2>
+    <div class="notice warn gate-notice" id="account-gate-notice" hidden></div>
     <div id="account-box"></div>
     <form class="f" id="auth-forms" onsubmit="return false">
       <label><span data-i18n="email">Courriel</span><input type="email" id="auth-email" required></label>
       <label><span data-i18n="password">Mot de passe</span><input type="password" id="auth-password" required minlength="6"></label>
+      <div id="auth-status" class="notice" role="status" aria-live="polite" hidden></div>
       <div>
         <button class="btn" type="button" id="btn-signup" data-i18n="signUp">Créer mon compte</button>
         <button class="btn ghost" type="button" id="btn-signin" data-i18n="signIn">Se connecter</button>
       </div>
-      <button class="btn ghost" type="button" id="btn-google" data-i18n="googleBtn">Continuer avec Google</button>
+      <!-- Bouton Google MASQUÉ : le fournisseur Google n'est pas activé
+           dans Supabase, il afficherait une erreur JSON brute. Pour le
+           réactiver : activer Google dans Supabase Auth, puis retirer
+           l'attribut hidden ci-dessous. -->
+      <button class="btn ghost" type="button" id="btn-google" data-i18n="googleBtn" hidden>Continuer avec Google</button>
     </form>
   </section>
 </main>

@@ -63,7 +63,11 @@ form.f textarea { min-height: 80px; resize: vertical; }
 .calendar .day.sel { background: var(--rose); color: #fff; border-color: var(--rose); font-weight: 700; }
 .calendar .day.empty { border: none; cursor: default; }
 .calendar .day.past { opacity: .35; cursor: not-allowed; }
-#map { height: 380px; border-radius: var(--radius); border: 1px solid var(--line); margin: 16px 0; z-index: 1; }
+#map { height: 380px; min-height: 380px; border-radius: var(--radius); border: 1px solid var(--line); margin: 16px 0; z-index: 1; }
+/* La carte Leaflet a besoin d'une hauteur fixe : sans elle, créée dans
+   une section cachée, elle reste à 0 px et les tuiles ne se chargent pas. */
+#map .leaflet-container { height: 100%; background: #e8e0d8; }
+.gate-notice { margin: 12px 0; }
 .map-note { font-size: .85rem; color: var(--muted); }
 footer { border-top: 1px solid var(--line); padding: 24px 16px; text-align: center; color: var(--muted); font-size: .9rem; }
 footer a { margin: 0 8px; }
@@ -71,5 +75,10 @@ footer a { margin: 0 8px; }
 .auth-box span { font-size: .9rem; }
 @media (max-width: 640px) {
   .hero h1 { font-size: 1.5rem; }
-  .top-inner { flex-direction: column; align-items: flex-start; }
+  .top-inner { flex-direction: column; align-items: stretch; }
+  /* Navigation sur une seule ligne défilante au lieu de passer sur
+     deux lignes : les boutons ne se replient plus, on fait défiler. */
+  nav.main { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  nav.main::-webkit-scrollbar { display: none; }
+  nav.main button, .lang-btn { flex-shrink: 0; }
 }
