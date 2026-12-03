@@ -575,6 +575,21 @@ async function submitBreeder(fd) {
   renderBreeders(); showPage("breeders"); alert(t("saved"));
 }
 
+// ---------- Compteur de visites (gratuit, Supabase, sans cookie) ----------
+// Une visite par session de navigation, aucune donnée personnelle.
+async function logVisit() {
+  if (!supabase) return;
+  try {
+    if (!sessionStorage.getItem("cm-visit-logged")) {
+      await supabase.from("visits").insert({ page: "home" });
+      sessionStorage.setItem("cm-visit-logged", "1");
+    }
+    const { count } = await supabase.from("visits").select("*", { count: "exact", head: true });
+    const el = document.getElementById("visit-count");
+    if (el && count !== null) el.textContent = (lang === "fr" ? "Visites : " : "Visits: ") + count;
+  } catch (e) { console.warn("Compteur de visites indisponible", e); }
+}
+
 // ---------- Démarrage ----------
 document.addEventListener("DOMContentLoaded", async () => {
   document.querySelectorAll("nav.main button[data-page]").forEach((b) => { b.onclick = () => showPage(b.dataset.page); });
@@ -589,5 +604,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     supabase.auth.onAuthStateChange((_e, session) => { state.user = session?.user || null; refreshMembership().then(renderAll); });
   }
   applyI18n(); bindForms(); renderAll();
+  logVisit();
   showPage(location.hash.replace("#", "") || "home");
 });

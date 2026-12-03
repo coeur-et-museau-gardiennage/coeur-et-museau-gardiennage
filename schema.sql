@@ -105,6 +105,16 @@ create table if not exists public.breeders (
 create index if not exists breeders_breed_idx on public.breeders (breed);
 create index if not exists breeders_city_idx on public.breeders (city);
 
+-- ---------- Visites du site (compteur gratuit, sans cookie) ----------
+-- Une ligne par visite (une par session de navigation). Aucune
+-- donnée personnelle : pas d'IP, pas de courriel, juste la page
+-- et la date. Le total s'affiche dans le pied de page du site.
+create table if not exists public.visits (
+  id uuid primary key default gen_random_uuid(),
+  page text not null default 'home',
+  created_at timestamptz not null default now()
+);
+
 -- ---------- Abonnements (9,99 $/mois, un seul pour tout) ----------
 create table if not exists public.memberships (
   id uuid primary key default gen_random_uuid(),
@@ -129,6 +139,16 @@ alter table public.sitters     enable row level security;
 alter table public.requests    enable row level security;
 alter table public.breeders    enable row level security;
 alter table public.memberships enable row level security;
+alter table public.visits     enable row level security;
+
+-- ---------- visits ----------
+-- Tout le monde peut enregistrer une visite (anonyme) et lire le total.
+drop policy if exists "visits: insert anonyme" on public.visits;
+create policy "visits: insert anonyme" on public.visits
+  for insert with check (true);
+drop policy if exists "visits: lecture publique" on public.visits;
+create policy "visits: lecture publique" on public.visits
+  for select using (true);
 
 -- ---------- profiles ----------
 drop policy if exists "profiles: lecture publique" on public.profiles;
