@@ -20,7 +20,7 @@
 // ============================================================
 window.CM_CONFIG = {
   SUPABASE_URL: "https://mpepylqppcyiukgwpqyd.supabase.co",
-  SUPABASE_ANON_KEY: "À-REMPLIR", // <-- coller ici la clé "anon public" de Supabase
+  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1wZXB5bHFwcGN5aXVrZ3dwcXlkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNDI4MTYsImV4cCI6MjExMTgxODgxNn0.a8Q5P8ar2_rr6zEkCcm8dHcz6oZgI2-u3kIGvTBNJ9E", // clé "anon public" de Supabase, récupérée le 3 déc. 2026
   STRIPE_PAYMENT_URL: "https://buy.stripe.com/6oU8wQ3fidlyd7U0WX6AM00",
   MEMBERSHIP_PRICE_CAD: 9.99,
 };
