@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coeur et Museau - Gardiennage — Gardiennage de chien au Québec</title>
+<meta name="description" content="Coeur et Museau - Gardiennage : trouvez une gardienne de chien partout au Québec, ou devenez gardienne. Un seul abonnement à 9,99 $/mois donne accès à tout.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+<script src="config.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">Coeur et Museau - Gardiennage <small data-i18n="tagline">Gardiennage de chien partout au Québec</small></div>
+    <nav class="main">
+      <button data-page="home" class="active" data-i18n="navHome">Accueil</button>
+      <button data-page="sitters" data-i18n="navSitters">Gardiennes</button>
+      <button data-page="requests" data-i18n="navRequests">Demandes</button>
+      <button data-page="breeders" data-i18n="navBreeders">Élevage</button>
+      <button data-page="member" data-i18n="navMember">Abonnement</button>
+      <button data-page="account" data-i18n="navAccount">Mon compte</button>
+      <button id="lang-btn" class="lang-btn" type="button">EN</button>
+    </nav>
+  </div>
+</header>
+<div class="demo-banner" id="demo-banner" data-i18n="demoBanner"></div>
+<div class="demo-banner" id="local-banner" style="display:none" data-i18n="localBanner"></div>
+
+<main>
+  <!-- ACCUEIL -->
+  <section class="page active" id="page-home">
+    <div class="hero">
+      <h1 data-i18n="heroTitle">Trouvez une gardienne de confiance pour votre chien</h1>
+      <p data-i18n="heroText"></p>
+      <div><span class="price-pill" data-i18n="oneMembership"></span></div>
+      <p>
+        <button class="btn" type="button" data-goto="sitters" data-i18n="findSitter">Trouver une gardienne</button>
+        <button class="btn ghost" type="button" data-goto="requests" data-i18n="postRequest">Publier une demande</button>
+        <button class="btn ghost" type="button" data-goto="member" data-i18n="becomeSitter">Devenir gardienne</button>
+      </p>
+    </div>
+  </section>
+
+  <!-- GARDIENNES -->
+  <section class="page" id="page-sitters">
+    <h2 data-i18n="sittersTitle">Gardiennes au Québec</h2>
+    <div class="filters">
+      <label><span data-i18n="filterCity">Ville / région</span><select id="f-city"></select></label>
+      <label><span data-i18n="filterDates">Dates (à partir du)</span><input type="date" id="f-from"></label>
+      <label><span data-i18n="filterMaxPrice">Prix maximum ($/jour)</span><input type="number" id="f-max" min="0" step="1" placeholder="40"></label>
+      <label><span data-i18n="filterSize">Taille de chien</span><select id="f-size"></select></label>
+      <label><span data-i18n="filterService">Service</span><select id="f-service"></select></label>
+      <button class="btn" type="button" id="btn-filter" data-i18n="filterApply">Rechercher</button>
+      <button class="btn ghost" type="button" id="btn-filter-reset" data-i18n="filterReset">Effacer les filtres</button>
+    </div>
+    <p class="meta" id="sitter-count"></p>
+    <div class="grid" id="sitter-list"></div>
+    <h3 data-i18n="addSitter">Créer mon profil de gardienne</h3>
+    <form class="f" id="form-sitter">
+      <label><span data-i18n="name">Nom</span><input name="name" required></label>
+      <label><span data-i18n="city">Ville</span><select name="city" required></select></label>
+      <label><span data-i18n="bio">Présentation</span><textarea name="bio"></textarea></label>
+      <label><span data-i18n="services">Services offerts</span><input name="services" placeholder="Garde à domicile, promenades, visites"></label>
+      <label><span data-i18n="rate">Tarif ($/jour)</span><input name="rate" type="number" min="0" step="1" value="30"></label>
+      <fieldset><legend data-i18n="filterSize">Taille de chien</legend>
+        <label><input type="checkbox" name="sizes" value="petit"> <span data-i18n="sizePetit">Petit</span></label>
+        <label><input type="checkbox" name="sizes" value="moyen"> <span data-i18n="sizeMoyen">Moyen</span></label>
+        <label><input type="checkbox" name="sizes" value="grand"> <span data-i18n="sizeGrand">Grand</span></label>
+      </fieldset>
+      <p class="meta" data-i18n="daysHint"></p>
+      <div id="cal-sitter"></div>
+      <button class="btn" type="submit" data-i18n="save">Enregistrer</button>
+    </form>
+  </section>
+
+  <!-- DEMANDES -->
+  <section class="page" id="page-requests">
+    <h2 data-i18n="requestsTitle">Demandes de garde</h2>
+    <div class="grid" id="request-list"></div>
+    <h3 data-i18n="addRequest">Publier une demande de garde</h3>
+    <form class="f" id="form-request">
+      <label><span data-i18n="owner">Propriétaire</span><input name="owner" required></label>
+      <label><span data-i18n="dogName">Nom du chien</span><input name="dogName" required></label>
+      <label><span data-i18n="dogBreed">Race et âge du chien</span><input name="dogBreed" placeholder="Golden retriever, 3 ans"></label>
+      <label><span data-i18n="city">Ville</span><select name="city" required></select></label>
+      <label><span data-i18n="filterService">Service</span>
+        <select name="service">
+          <option value="garde" data-i18n="serviceGarde">Garde à domicile</option>
+          <option value="visites" data-i18n="serviceVisites">Visites</option>
+          <option value="promenade" data-i18n="servicePromenade">Promenades</option>
+        </select>
+      </label>
+      <label><span data-i18n="notes">Précisions</span><textarea name="notes"></textarea></label>
+      <p class="meta" data-i18n="daysHint"></p>
+      <div id="cal-request"></div>
+      <button class="btn" type="submit" data-i18n="save">Enregistrer</button>
+    </form>
+  </section>
+
+  <!-- ÉLEVAGE -->
+  <section class="page" id="page-breeders">
+    <h2 data-i18n="breedersTitle">Élevage au Québec</h2>
+    <p data-i18n="breedersText"></p>
+    <div class="filters">
+      <label><span data-i18n="filterBreed">Race</span><select id="bf-breed"></select></label>
+      <label><span data-i18n="filterCity">Ville / région</span><select id="bf-city"></select></label>
+      <button class="btn" type="button" id="btn-bfilter" data-i18n="filterApply">Rechercher</button>
+      <button class="btn ghost" type="button" id="btn-bfilter-reset" data-i18n="filterReset">Effacer les filtres</button>
+    </div>
+    <div id="map"></div>
+    <p class="map-note" data-i18n="mapCredit"></p>
+    <p class="meta" id="breeder-count"></p>
+    <div class="grid" id="breeder-list"></div>
+    <h3 data-i18n="addBreeder">Inscrire mon élevage</h3>
+    <form class="f" id="form-breeder">
+      <label><span data-i18n="name">Nom</span><input name="name" required placeholder="Élevage…"></label>
+      <label><span data-i18n="breed">Race</span><input name="breed" required placeholder="Chihuahua"></label>
+      <label><span data-i18n="city">Ville</span><select name="city" required></select></label>
+      <label><span data-i18n="description">Description</span><textarea name="description"></textarea></label>
+      <label><span data-i18n="contact">Contact public</span><input name="contact"></label>
+      <button class="btn" type="submit" data-i18n="save">Enregistrer</button>
+    </form>
+  </section>
+
+  <!-- ABONNEMENT -->
+  <section class="page" id="page-member">
+    <h2 data-i18n="memberTitle">Abonnement — 9,99 $/mois</h2>
+    <p data-i18n="memberText"></p>
+    <div id="member-status"></div>
+    <p><a class="btn" id="btn-stripe" href="https://buy.stripe.com/6oU8wQ3fidlyd7U0WX6AM00" target="_blank" rel="noopener" data-i18n="payStripe">Payer sur Stripe — 9,99 $/mois</a></p>
+    <p data-i18n="paidText"></p>
+    <p><button class="btn ghost" type="button" id="btn-paid" data-i18n="paidBtn">J'ai payé</button></p>
+  </section>
+
+  <!-- COMPTE -->
+  <section class="page" id="page-account">
+    <h2 data-i18n="loginTitle">Mon compte</h2>
+    <div id="account-box"></div>
+    <form class="f" id="auth-forms" onsubmit="return false">
+      <label><span data-i18n="email">Courriel</span><input type="email" id="auth-email" required></label>
+      <label><span data-i18n="password">Mot de passe</span><input type="password" id="auth-password" required minlength="6"></label>
+      <div>
+        <button class="btn" type="button" id="btn-signup" data-i18n="signUp">Créer mon compte</button>
+        <button class="btn ghost" type="button" id="btn-signin" data-i18n="signIn">Se connecter</button>
+      </div>
+      <button class="btn ghost" type="button" id="btn-google" data-i18n="googleBtn">Continuer avec Google</button>
+    </form>
+  </section>
+</main>
+<footer>
+  <strong>Coeur et Museau - Gardiennage</strong> — Québec<br>
+  <a href="confidentialite.html" data-i18n="privacy">Politique de confidentialité</a>
+  <a href="conditions.html" data-i18n="terms">Conditions d'utilisation</a>
+</footer>
+</body>
+</html>
